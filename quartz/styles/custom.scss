@@ -1,3 +1,91 @@
 @use "./base.scss";
 
-// put your custom CSS here!
+// Add cssclasses: [oimp-slides] to lectures transcribed from the coloured slides.
+.oimp-slides {
+  --reference: #694095;
+  --definition: #146760;
+  --example: #6a3694;
+  --warning: #963f32;
+  --snippet: #265995;
+
+  [saved-theme="dark"] & {
+    --reference: #d3afff;
+    --definition: #83e0d1;
+    --example: #dcb4ff;
+    --warning: #ffb79f;
+    --snippet: #9dcaff;
+  }
+
+  .course-ref,
+  a:not([role="anchor"]) {
+    color: var(--reference);
+  }
+
+  a:not([role="anchor"]) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .callout[data-callout="abstract"] {
+    --color: var(--definition);
+    --bg: #23b6a421;
+  }
+
+  .callout[data-callout="example"] {
+    --color: var(--example);
+    --bg: #a451d421;
+  }
+
+  .callout[data-callout="warning"] {
+    --color: var(--warning);
+    --bg: #e67c5121;
+  }
+
+  .callout[data-callout="note"] {
+    --color: var(--snippet);
+    --bg: #428ce921;
+  }
+
+  .callout:is(.tip, .quote) {
+    --color: var(--dark);
+    --bg: transparent;
+    border: 0;
+    border-radius: 0;
+    border-left: 3px solid var(--dark);
+  }
+
+  .callout.tip {
+    border-left-color: var(--warning);
+  }
+
+  .callout:not(.info) {
+    --border: transparent;
+
+    .callout-content,
+    .callout-title-inner {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .callout-content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .callout-title-inner code {
+      color: inherit;
+    }
+
+    :not(pre) > code,
+    pre {
+      background-color: var(--light);
+    }
+  }
+}
+
+.oimp-slides .callout.quote {
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15'/%3E%3C/svg%3E");
+}
+
+.oimp-slides .callout.tip {
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2c1 6-4 5-2 11-2 0-3-2-3-4C-2 24 21 27 20 14c0-5-4-10-8-12Z'/%3E%3C/svg%3E");
+}
