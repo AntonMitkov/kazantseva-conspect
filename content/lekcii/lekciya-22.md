@@ -1,5 +1,6 @@
 ---
 title: "Лекция 22"
+cssclasses: [oimp-slides]
 tags:
   - лекция
   - cpp
@@ -17,52 +18,49 @@ tags:
 
 У каждого объекта класса свои значения полей, а код функций-членов один на все \ объекты: хранить одинаковый код в каждом объекте нет смысла. Поэтому, когда вызывается функция-член, например a.increment(), ей нужно знать, с каким объектом работать. Обычной функции объект передали бы параметром; функции-члену адрес № объекта передаётся неявно. \
 
-```cpp
-$ +. i}
-```
-
-Указатель this (this pointer)
-
-в нестатической функции-члене — выражение, значение которого равно адресу объекта, для которого вызвана функция [38, expr.prim.this]. Его Tun — Хж для класса Х, ав константной функции-члене — const Хх.
+> [!abstract] Указатель `this` (this pointer)
+> В нестатической функции-члене — выражение, значение которого равно адресу объекта, для которого вызвана функция <span class="course-ref">[38, expr.prim.this]</span>. Его тип — `X*` для класса `X`, а в константной функции-члене — `const X*`.
 
 this — ключевое слово: объявить переменную с таким именем нельзя, а само в\ражецие this нельзя изменить — присваивание this =.. не компилируется. Изменить MOxY9 объект, на который указывает this (если функция не константная).
 
 Обращение к полю по имени внутри функции-члена — сокращённая запись Обращения через this: value_ означает this->value_ (оператор -> — доступ к члему Через указатель, 1.1.2.6.4 Указатель). Писать this-> явно обычно не нужно: суффикс у закрытых полей отличает поле от параметра с тем же смысловым именем (0.4_Основы_ Code Style, п. 15).
 
-```cpp
-#include <iostream>
-class Counter
-{
-public:
-    void increment()
-    {
-        ++value_; // то же, что ++this->value_
-    }
-    const Counter* address() const
-    {
-        return this; // адрес объекта, для которого вызвана Функция
-    }
-    int getValue() const
-    {
-        return value_; // то же, что this->value_
-    }
-private:
-    int value_{0};
-};
-int main()
-{
-    Counter a;
-    Counter b;
-    a.increment();
-    a.increment();
-    b.increment();
-    std::cout << a.getValue() << ' ' << b.getValue() << '\n';
-    std::cout << (a.address() == &a) << ' ' << (b.address() == &a) << '\n';
-    std::cout << sizeof(Counter) << ' ' << sizeof(int) << '\n';
-}
-```
+> [!example] Пример 5.11 — Каждый вызов работает со своим объектом
+>
+> ```cpp
+> #include <iostream>
+> class Counter
+> {
+> public:
+>     void increment()
+>     {
+>         ++value_; // то же, что ++this->value_
+>     }
+>     const Counter* address() const
+>     {
+>         return this; // адрес объекта, для которого вызвана Функция
+>     }
+>     int getValue() const
+>     {
+>         return value_; // то же, что this->value_
+>     }
+> private:
+>     int value_{0};
+> };
+> int main()
+> {
+>     Counter a;
+>     Counter b;
+>     a.increment();
+>     a.increment();
+>     b.increment();
+>     std::cout << a.getValue() << ' ' << b.getValue() << '\n';
+>     std::cout << (a.address() == &a) << ' ' << (b.address() == &a) << '\n';
+>     std::cout << sizeof(Counter) << ' ' << sizeof(int) << '\n';
+> }
+> ```
 
-> [!example]- Фотографии · 3
+> [!info]- Фотографии · 3
 > ![[oimp-1124.webp]]
 >
 > ![[oimp-1125.webp]]
@@ -91,15 +89,15 @@ return out;
 
 * Возвращается тот же поток — тогда вывод продолжается цепочкой: std::cout << a << ", " << b вычисляется как operator<<(operator<<(operator<<(std::cout, a), ", "), b).
 
-= Пример 5.26 — Вывод дроби
+> [!example] Пример 5.26 — Вывод дроби
+>
+> ```cpp
+> #include <iostream>
+> #include <numeric>
+> #include <stdexcept>
+> ```
 
-```cpp
-#include <iostream>
-#include <numeric>
-#include <stdexcept>
-```
-
-> [!example]- Фотографии · 1
+> [!info]- Фотографии · 1
 > ![[oimp-1127.webp]]
 
 ## 5.1.2.3 Константные функции-члены и функции доступа
@@ -116,23 +114,20 @@ return out;
 
 Константными следует объявлять все функции-члены, которые не меняют объект. Иначе объект нельзя будет передать в функцию по константной ссылке — а именно так передают объекты, которые не нужно копировать и менять (1.3.3 Способы передачи параметров в функцию).
 
-9
-
-Функция доступа (accessor)
-
-открытая функция-член, через которую код вне класса читает значение закрытого поля (геттер, getX()) или изменяет его (сеттер, setX(...)). Геттер объявляют константным; сеттер проверяет новое значение или восстанавливает инвариант класса.
+> [!abstract] Функция доступа (accessor)
+> Открытая функция-член, через которую код вне класса читает значение закрытого поля (геттер, getX()) или изменяет его (сеттер, setX(...)). Геттер объявляют константным; сеттер проверяет новое значение или восстанавливает инвариант класса.
 
 Функции доступа называют по правилам курса: getLength(), setStart(..-) (0.4 Основы_Соде_З1у!е, п. 4g). Сеттер — не просто запись в поле: если поля связаны инвариантом, сеттер поддерживает его.
 
-**Пример 5.13 — Отрезок: геттеры, сеттеры и константная ссылка**
+> [!example] Пример 5.13 — Отрезок: геттеры, сеттеры и константная ссылка
+>
+> ```cpp
+> #include <cmath>
+> #include <format>
+> #include <iostream>
+> ```
 
-```cpp
-#include <cmath>
-#include <format>
-#include <iostream>
-```
-
-> [!example]- Фотографии · 2
+> [!info]- Фотографии · 2
 > ![[oimp-1128.webp]]
 >
 > ![[oimp-1129.webp]]
@@ -145,9 +140,8 @@ return out;
 
 снаружи к ним нет доступа. Задать значения полей в момент создания объекта позволяет конструктор.
 
-Конструктор (constructor)
-
-Функция-член, имя которой совпадает с именем класса и у которой нет типа возвращаемого значения (даже void) [38, class.ctor.general]. Конструктор вызывается автоматически при создании объекта и инициализирует его — устанавливает инвариант класса.
+> [!abstract] Конструктор (constructor)
+> Функция-член, имя которой совпадает с именем класса и у которой нет типа возвращаемого значения (даже void) <span class="course-ref">[38, class.ctor.general]</span>. Конструктор вызывается автоматически при создании объекта и инициализирует его — устанавливает инвариант класса.
 
 Правила объявления конструкторов:
 
@@ -159,30 +153,29 @@ return out;
 
 4. Параметры конструктора, как и любой функции, могут иметь значения по Умолчанию (1.3.1 Формальные и фактические параметры. Параметры со значениями по умолчанию).
 
-[8 Конструктор по умолчанию (default constructor) конструктор, который можно вызвать без аргументов [38, class.default ctor]: у Hero конструктор по умолчанию сам. Такой конструктор инициализирует поля Так, как они описаны в классе: поле с инициализатором (int denominator_{1};) Получает это значение, поле классового типа (std::string) создаётся своим конструктором по умолчанию, а поле встроенного типа без инициализатора остаётся с Неопределённым Если же в классе объявлен хотя бы один конструктор, компилятор конструктор по умолчанию не создаёт. Вернуть его можно записью = default: RationalNumber() = default; — «конструктор по умолчанию, созданный компилятором».
+> [!abstract] Конструктор по умолчанию (default constructor)
+> Конструктор, который можно вызвать без аргументов <span class="course-ref">[38, class.default.ctor]</span>.
 
-**Пример 5.14 — Дробь с конструкторами**
+Если в классе нет объявленных пользователем конструкторов, компилятор объявит конструктор по умолчанию сам. Такой конструктор инициализирует поля так, как они описаны в классе: поле с инициализатором (`int denominator_{1};`) получает это значение, поле классового типа (std::string) создаётся своим конструктором по умолчанию, а поле встроенного типа без инициализатора остаётся с неопределённым значением. Если же в классе объявлен хотя бы один конструктор, компилятор конструктор по умолчанию не создаёт. Вернуть его можно записью = default: `RationalNumber() = default;` — «конструктор по умолчанию, созданный компилятором».
 
-```cpp
-#include <iostream>
-#include <numeric>
-class RationalNumber
-public:
-RationalNumber() = default; // конструктор по умолчанию: 9/1
-RationalNumber(int numerator, int denominator = 1) // конструктор с
-```
+> [!example] Пример 5.14 — Дробь с конструкторами
+>
+> ```cpp
+> #include <iostream>
+> #include <numeric>
+> class RationalNumber
+> {
+> public:
+> RationalNumber() = default; // конструктор по умолчанию: 0/1
+> RationalNumber(int numerator, int denominator = 1) // конструктор с параметрами
+> {
+>     numerator_ = numerator;
+>     denominator_ = denominator;
+>     normalize();
+> }
+> ```
 
-параметрами
-
-```cpp
-{
-    numerator_ = numerator;
-    denominator_ = denominator;
-    normalize();
-}
-```
-
-> [!example]- Фотографии · 4
+> [!info]- Фотографии · 4
 > ![[oimp-1130.webp]]
 >
 > ![[oimp-1131.webp]]
@@ -193,77 +186,71 @@ RationalNumber(int numerator, int denominator = 1) // конструктор с
 
 ## 5.1.3.2 Список инициализаторов членов и инициализаторы членов по умолчанию
 
+> [!quote] Документация
+> [Список инициализаторов](https://cppreference.com/cpp/language/initializer_list) · [Поля класса](https://cppreference.com/cpp/language/data_members)
+>
+> Стандарт C++ · [class.base.init](https://eel.is/c++draft/class.base.init) · [class.mem](https://eel.is/c++draft/class.mem)
+
 В конструкторе из 5.1.3.1 Конструктор с параметрами и конструктор по умолчанию значения записывались в поля в теле конструктора. Но к моменту выполнения тела поля уже созданы: в теле им значения присваиваются, а не инициализируют их. Для int разница незаметна, а для некоторых полей она принципиальна.
 
-Список инициализаторов членов (member initializer list) часть определения конструктора между списком параметров и телом [38, class.base init]: после двоеточия перечисляются поля, и для каждого в Фигурных или круглых скобках — значение, которым поле инициализируется при Создании объекта.
+> [!abstract] Список инициализаторов членов (member initializer list)
+> Часть определения конструктора между списком параметров и телом <span class="course-ref">[38, class.base.init]</span>: после двоеточия перечисляются поля, и для каждого в фигурных или круглых скобках — значение, которым поле инициализируется при создании объекта.
 
-**Пример 5.15 — Инициализация полей пройм**
+> [!example] Инициализация полей дроби · фрагмент конструктора
+>
+> ```cpp
+> {
+> public:
+>     RationalNumber() = default; // конструктор по умолчанию: 0/1
+>     RationalNumber(int numerator, int denominator = 1) // конструктор с параметрами
+> {
+>     numerator_ = numerator;
+>     denominator_ = denominator;
+>     normalize();
+> }
+> int getNumerator() const
+> {
+>     return numerator_;
+> }
+> int getDenominator() const
+>     {
+>         return denominator_;
+>     }
+> private:
+>     const int divisor = std::gcd(numerator_, denominator_);
+>     numerator_ /= divisor;
+>     denominator_ /= divisor;
+> }
+> int numerator_{0};
+> int denominator_{1};
+> };
+> void print(const RationalNumber& r)
+> {
+>     std::cout << r.getNumerator() << '/' << r.getDenominator() << '\n';
+> }
+> int main()
+> {
+> RationalNumber zero; // конструктор по умолчанию
+> RationalNumber half{2, 4}; // конструктор с параметрами
+> RationalNumber three{3}; // знаменатель по умолчанию — 1
+> RationalNumber minusHalf(1, -2); // круглые скобки — тоже вызов конструктора
+> ```
 
-```cpp
-{
-public:
-    RationalNumber() = default; // конструктор по умолчанию: 0/1
-    RationalNumber(int numerator, int denominator = 1) // конструктор с
-```
+> [!example] Пример 5.15 — Инициализация полей дроби
+>
+> ```cpp
+> #include <iostream>
+> #include <numeric>
+> class RationalNumber
+> {
+> public:
+>     RationalNumber() = default;
+>     RationalNumber(int numerator, int denominator = 1)
+>     : numerator_{numerator}, denominator_{denominator} // список инициализаторов членов
+> {
+> ```
 
-параметрами
-
-```cpp
-{
-    numerator_ = numerator;
-    denominator_ = denominator;
-    normalize();
-}
-int getNumerator() const
-{
-    return numerator_;
-    int getDenominator() const
-    {
-        return denominator_;
-    }
-private:
-    const int divisor = std::gcd(numerator_, denominator_);
-    numerator_ /= divisor;
-    denominator_ /= divisor;
-}
-int numerator_{0};
-int denominator_{1};
-3
-void print(const RationalNumber& r)
-{
-    std::cout << r.getNumerator() << '/' << r.getDenominator() << '\n';
-}
-int main()
-RationalNumber zero; // конструктор по умолчанию
-RationalNumber half{2, 4}; // конструктор с параметрами
-RationalNumber three{3}; // знаменатель по умолчанию — 1
-RationalNumber minusHalf(1, -2); // круглые скобки — TOKE вызов
-```
-
-конструктора
-
-Список инициализаторов членов (member initializer list) часть определения конструктора между списком параметров и телом [38, class.base. init]: после двоеточия перечисляются поля, и для каждого в фигурных или круглых скобках — значение, которым поле инициализируется при создании объекта.
-
-**Пример 5.15 — Инициализация полей дроби**
-
-```cpp
-#include <iostream>
-#include <numeric>
-class RationalNumber
-{
-public:
-    RationalNumber() = default;
-    RationalNumber(int numerator, int denominator = 1)
-    numerator_{numerator}, denominator_{denominator} // список
-```
-
-инициализаторов членов
-
-```cpp
-{
-```
-
-> [!example]- Фотографии · 4
+> [!info]- Фотографии · 4
 > ![[oimp-1134.webp]]
 >
 > ![[oimp-1135.webp]]
@@ -274,91 +261,104 @@ public:
 
 ## 5.1.3.3 Спецификатор explicit
 
+> [!quote] Документация
+> [explicit](https://cppreference.com/cpp/language/explicit) · [Преобразующий конструктор](https://cppreference.com/cpp/language/converting_constructor)
+>
+> Стандарт C++ · [class.conv.ctor](https://eel.is/c++draft/class.conv.ctor)
+
 Конструктор, который можно вызвать с одним аргументом, задаёт преобразование типа аргумента в тип класса. Компилятор выполняет такое преобразование неявно — там, где ожидается объект класса, а записан аргумент конструктора.
 
-Преобразующий конструктор (converting constructor) конструктор без спецификатора explicit; если его можно вызвать с одним аргументом, компилятор использует его для неявного преобразования Типа этого аргумента в тип класса [38, class.conv.ctor].
+> [!abstract] Преобразующий конструктор (converting constructor)
+> Конструктор без спецификатора `explicit`; если его можно вызвать с одним аргументом, компилятор использует его для неявного преобразования типа этого аргумента в тип класса <span class="course-ref">[38, class.conv.ctor]</span>.
 
-**Пример 5.17 — Неявное преобразование int в дробь**
+> [!example] Пример 5.17 — Неявное преобразование int в дробь
+>
+> ```cpp
+> #include <iostream>
+> class RationalNumber
+> {
+> public:
+>     RationalNumber(int numerator, int denominator = 1)
+>         : numerator_{numerator}, denominator_{denominator}
+>     {
+>     }
+> int getNumerator() const
+> {
+>     return numerator_;
+> }
+> int getDenominator() const
+> {
+>     return denominator_;
+> }
+> private:
+> int numerator_;
+> int denominator_;
+> };
+> void print(const RationalNumber& r)
+> {
+>     std::cout << r.getNumerator() << '/' << r.getDenominator() << '\n';
+> }
+> int main()
+> {
+>     RationalNumber r = 5; // неявное преобразование int -> RationalNumber
+>     print(r);
+>     print(7); // создаётся временный объект RationalNumber{7}
+> }
+> ```
+>
+> Вывод
+>
+> ```text
+> 5/1
+> 7/1
+> ```
 
-```cpp
-#include <iostream>
-{
-public:
-    RationalNumber(int numerator, int denominator = 1)
-    numerator_{numerator}, denominator_{denominator}
-}
-int getNumerator() const
-{
-    return numerator_;
-    return denominator_;
-}
-private:
-int numerator_;
-int denominator_;
-};
-void print(const RationalNumber& r)
-{
-    std::cout << r.getNumerator() << '/' << r.getDenominator() << '\n';
-}
-int main()
-{
-    RationalNumber r = 5; // неявное преобразование int -> RationalNumber
-    print(r);
-    print(7); // создаётся временный объект RationalNumber{7}
-}
-```
+Для дроби такое преобразование естественно: целое число и есть дробь со знаменателем 1. Именно оно позволит записывать 1 + half в 5.1.4.3 Бинарные арифметические операторы и унарный минус. Но часто преобразование не имеет смысла: многочлен степени 3 — не «число 3», а запись Polynomial р = 3; выглядела бы как присваивание значения.
 
-Вывод:
+> [!abstract] Спецификатор `explicit`
+> Спецификатор конструктора <span class="course-ref">[38, class.conv.ctor]</span>. Такой конструктор вызывается только явно (`Polynomial p{3};`) и не участвует в неявных преобразованиях.
 
-Для дроби такое преобразование естественно: целое число и есть дробь со знаменателем
+> [!example] Пример 5.18 — Конструктор explicit
+>
+> ```cpp
+> #include <cstddef>
+> #include <iostream>
+> #include <vector>
+> class Polynomial
+> {
+> public:
+> private:
+>     std::vector<double> coefficients_;
+> };
+> void printDegree(const Polynomial& p)
+> {
+>     std::cout << "degree " << p.getDegree() << '\n';
+> }
+> int main()
+> {
+>     const Polynomial p{3}; // можно: явный вызов конструктора
+>     printDegree(p);
+>     // Polynomial q = 3; // ошибка: конструктор explicit
+>     // printDegree(5); // ошибка: 5 не превращается в Polynomial
+> ```
+>
+> неявно *
+>
+> ```cpp
+> }
+> ```
+>
+> Вывод:
+>
+> degree 3
+>
+> Если раскомментировать строки с ошибками, компилятор сообщит:
+>
+> error: no viable conversion from 'int' to ‘Polynomial’ error: no matching function for call to 'printDegree' note: candidate function not viable: no known conversion from ‘int' to "const Polynomial’ for 1st argument Объект Polynomial{3} по-прежнему создаётся явно.
 
-1. Именно оно позволит записывать 1 + half в 5.1.4.3 Бинарные арифметические операторы и унарный минус. Но часто преобразование не имеет смысла: многочлен степени 3 — не «число 3», а запись Polynomial р = 3; выглядела бы как присваивание значения.
+Правило C++ Core Guidelines <span class="course-ref">[7]</span> С.46: конструктор с одним параметром по умолчанию объявляют explicit; без explicit оставляют только конструкторы, для которых неявное преобразование задумано, как int - RationalNumber.
 
-Спецификатор explicit
-
-спецификатор конструктора [38, с!аз\$.сопу.с{о!|: такой конструктор вызывается только явно (Polynomial p{3};) и не участвует в неявных преобразованиях.
-
-**Пример 5.18 — Конструктор explicit**
-
-```cpp
-#include <cstddef>
-#include <iostream>
-#include <vector>
-class Polynomial
-{
-public:
-private:
-    std::vector<double> coefficients_;
-};
-void printDegree(const Polynomial& p)
-{
-    std::cout << "degree " << p.getDegree() << '\n';
-}
-int main()
-{
-    const Polynomial p{3}; // можно: явный вызов конструктора
-    printDegree(p);
-    // Polynomial q = 3; // ошибка: конструктор explicit
-    // printDegree(5); // ошибка: 5 не превращается в Polynomial
-```
-
-неявно *
-
-```cpp
-}
-```
-
-Вывод:
-
-degree 3
-
-Если раскомментировать строки с ошибками, компилятор сообщит:
-
-error: no viable conversion from 'int' to ‘Polynomial’ error: no matching function for call to 'printDegree' note: candidate function not viable: no known conversion from ‘int' to "const Polynomial’ for 1st argument Объект Polynomial{3} по-прежнему создаётся явно.
-
-Правило C++ Core Guidelines [7] С.46: конструктор с одним параметром по умолчанию объявляют explicit; без explicit оставляют только конструкторы, для которых неявное преобразование задумано, как int - RationalNumber.
-
-> [!example]- Фотографии · 7
+> [!info]- Фотографии · 7
 > ![[oimp-1138.webp]]
 >
 > ![[oimp-1139.webp]]
@@ -379,13 +379,13 @@ error: no viable conversion from 'int' to ‘Polynomial’ error: no matching fu
 
 Если конструктор завершился исключением, объект не создан: его имя недоступно, а значит, объект с нарушенным инвариантом нельзя использовать. Поэтому каждый существующий объект класса гарантированно удовлетворяет инварианту — Проверять его в других функциях-членах не нужно.
 
-**Пример 5.19 — Дробь со знаменателем 0 не создаётся**
+> [!example] Пример 5.19 — Дробь со знаменателем 0 не создаётся
+>
+> ```cpp
+> #include <iostream>
+> ```
 
-```cpp
-#include <iostream>
-```
-
-> [!example]- Фотографии · 1
+> [!info]- Фотографии · 1
 > ![[oimp-1145.webp]]
 
 Далее — [[lekciya-23|Лекция 23]].
