@@ -447,3 +447,5 @@ int main()
 > ![[oimp-1443.webp]]
 >
 > ![[oimp-1444.webp]]
+
+Далее — [[lekciya-31|Лекция 31]].
