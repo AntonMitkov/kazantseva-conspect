@@ -595,3 +595,5 @@ flowchart LR
 > ![[oimp-1482.webp]]
 >
 > ![[oimp-1483.webp]]
+
+Далее — [[lekciya-32|Лекция 32]].
